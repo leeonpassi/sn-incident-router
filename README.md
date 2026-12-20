@@ -2,24 +2,35 @@
 
 [Now Assist already summarizes incidents](https://www.servicenow.com/docs/r/intelligent-experiences/now-assist-panel-standard.html). This custom integration demonstrates how two support teams can share a model endpoint with different data policies and allowances. Measure fallback success, blocked requests and handoff latency.
 
-Map incident.number and short_description in an outbound REST action. Supply X-Team-Key from a credential store. Derive classification from trusted policy. Keep the draft for analyst review. Field and restricted requests always stay local. Operations can explicitly enable OpenAI first for standard records with ALLOW_CLOUD=yes, OPENAI_MODEL and OPENAI_API_KEY. Only enable for approved data. Failures fall back to Ollama. SQLite counts accepted requests including failures, five per minute and 100 ops or 50 field per rolling day. These are request budgets, not dollar caps.
+Adapted the Smart Claims provider fallback to handle failures during inference. The gateway returns a draft, its provider and attempted route. No work notes are updated.
 
-Adapted the Smart Claims src/llm.py provider fallback to handle failures during inference. Tests mock both models. For live local use start Ollama with llama3.2 installed and export distinct OPS_KEY and FIELD_KEY before starting the API.
+Start Ollama with llama3.2 installed before sending a request. For optional cloud processing set ALLOW_CLOUD=yes, OPENAI_MODEL and OPENAI_API_KEY in the server environment. Leave them unset for local-only use. A field credential always uses local inference.
 
-## Run locally with Python 3.12
+## Documentation
 
-Use synthetic data only. Bind to loopback. This prototype has no production identity or access controls and makes no ServiceNow writes. For a sandbox integration deploy behind an authenticated HTTPS endpoint reachable by your instance or MID Server. Use the interactive API at /docs to inspect the schema.
+[Architecture decisions and diagram](docs/ARCHITECTURE.md) · [ServiceNow integration](docs/SERVICENOW.md) · [OpenAPI](docs/openapi.json) · [Deployment and recovery](docs/OPERATIONS.md)
+
+## Local demonstration
+
+Use Python 3.12 in the repository root. Generate credentials once. Keep .env private. The tests use temporary storage.
 
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m unittest
-python -m uvicorn app:app
+python -m unittest -v
+python bootstrap.py
+python serve.py
 ```
 
-In another terminal run the example below.
+In a second terminal in the same directory use the generated token. The interactive API is at http://127.0.0.1:8000/docs.
 
 ```sh
-curl -H "X-Team-Key: $OPS_KEY" -H "Content-Type: application/json" -d '{"number":"INC123","short_description":"Store printers offline since shift change"}' http://127.0.0.1:8000/handoff
+TOKEN=$(grep '^OPS_TOKEN=' .env | cut -d= -f2-)
+curl -sS -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: shift_001' -d '{"number":"INC123","short_description":"Store receipt printers offline since 09:00"}' http://127.0.0.1:8000/handoff
 ```
+
+## Release scope
+
+Single-node reference application for synthetic data. ServiceNow configuration, Docker execution, production load, identity federation and recovery drills require separate verification. The repository contains no customer records or live credentials.
