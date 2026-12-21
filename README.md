@@ -6,6 +6,14 @@ Adapted the Smart Claims provider fallback to handle failures during inference. 
 
 Start Ollama with llama3.2 installed before sending a request. For optional cloud processing set ALLOW_CLOUD=yes, OPENAI_MODEL and OPENAI_API_KEY in the server environment. Leave them unset for local-only use. A field credential always uses local inference.
 
+## Docker deployment
+
+For Docker Compose or macOS Podman Desktop with a running VM, use `./stack.sh up`, `./stack.sh ps` and `./stack.sh down`. The launcher generates missing local credentials once. It preserves the named volume on shutdown.
+
+From a fresh checkout run `python3 bootstrap.py` once, then `docker compose up --build -d --wait`. Open [API docs](http://127.0.0.1:8101/docs). The API uses a named volume and binds to loopback. Follow the [deployment guide](docs/DEPLOY.md) for prerequisites, Podman, testing, rollback and release checks.
+
+**ServiceNow packaging** · The Python service runs outside the instance. The repository supplies a Flow Designer script template and manual configuration steps. It contains no Now SDK package, scoped app metadata or installable update set.
+
 ## Documentation
 
 [Architecture decisions and diagram](docs/ARCHITECTURE.md) · [ServiceNow integration](docs/SERVICENOW.md) · [OpenAPI](docs/openapi.json) · [Deployment and recovery](docs/OPERATIONS.md)

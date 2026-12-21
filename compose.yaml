@@ -1,0 +1,21 @@
+name: sn-incident-router
+services:
+  api:
+    image: localhost/sn-incident-router:local
+    build:
+      context: .
+      target: runtime
+    environment:
+      ACCESS_KEYS: "${ACCESS_KEYS:?Generate credentials with python3 bootstrap.py}"
+      OLLAMA_URL: "${OLLAMA_URL:-http://host.docker.internal:11434}"
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8101}:8000"
+    volumes:
+      - state:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    stop_grace_period: 60s
+volumes:
+  state: {}
