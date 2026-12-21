@@ -1,0 +1,6 @@
+{
+  "scope": "x_lab_handoff",
+  "scopeId": "435893541eaf486b8080fb4d487f888e",
+  "name": "Incident Handoff",
+  "tsconfigPath": "./src/server/tsconfig.json"
+}
