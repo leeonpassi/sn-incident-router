@@ -1,3 +1,13 @@
+# Incident Router Live
+
+Prepare an evidence-based handoff to an active support group.
+
+**[Download ServiceNow update set](https://github.com/leeonpassi/sn-incident-router/releases/download/live-v1.0.0/x_snc_wf_incident.xml)** · [Installation and workflow guide](live/README.md) · [Source](live/)
+
+Import the XML in a development instance, preview and commit, then open **Incident Router → Live workspace**. The scoped app runs on ServiceNow and saves review outcomes. The earlier project below is separate and is not required for this release.
+
+---
+
 # Incident handoff router
 
 [Now Assist already summarizes incidents](https://www.servicenow.com/docs/r/intelligent-experiences/now-assist-panel-standard.html). This custom integration demonstrates how two support teams can share a model endpoint with different data policies and allowances. Measure fallback success, blocked requests and handoff latency.
